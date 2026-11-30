@@ -3,9 +3,8 @@ import random
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout,
                                QHBoxLayout, QPushButton, QGraphicsScene, QGraphicsView,
                                QTableWidget, QTableWidgetItem, QLabel, QGraphicsItem,
-                               QGraphicsEllipseItem, QGraphicsLineItem, QDialog, QTextEdit,
-                               QToolBar)
-from PySide6.QtGui import QPen, QBrush, QColor, QPainter, QAction # QAction перенесен сюда
+                               QGraphicsEllipseItem, QGraphicsLineItem)
+from PySide6.QtGui import QPen, QBrush, QColor, QPainter
 from PySide6.QtCore import Qt, QPointF
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
@@ -13,37 +12,6 @@ from matplotlib.figure import Figure
 from core.models import Graph
 from core.algorithm import BronKerboschAlgorithm
 from core.database import HistoryDB
-
-
-class HelpDialog(QDialog):
-    """Кастомное окно справки."""
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setWindowTitle("Справка по управлению")
-        self.resize(400, 300)
-        
-        layout = QVBoxLayout(self)
-        
-        text = QTextEdit()
-        text.setReadOnly(True)
-        help_content = """
-        <h3>Управление графом:</h3>
-        <ul>
-            <li><b>Создать связь (ребро):</b> Нажмите <u>Правую Кнопку Мыши (ПКМ)</u> на вершине, удерживайте и тяните до другой вершины.</li>
-            <li><b>Создать вершину:</b> Двойной клик <u>Левой Кнопкой Мыши (ЛКМ)</u> по пустому месту.</li>
-            <li><b>Удалить вершину:</b> Двойной клик <u>ЛКМ</u> по вершине (удаляет также все связанные ребра).</li>
-            <li><b>Удалить ребро:</b> Двойной клик <u>ЛКМ</u> по линии связи.</li>
-            <li><b>Перемещение:</b> Зажмите ЛКМ на вершине и тяните.</li>
-            <li><b>Масштаб:</b> Колесико мыши (с зажатым Ctrl).</li>
-        </ul>
-        <p><i>Алгоритм Брона-Кербоша используется для поиска всех максимальных клик.</i></p>
-        """
-        text.setHtml(help_content)
-        layout.addWidget(text)
-        
-        close_btn = QPushButton("Закрыть")
-        close_btn.clicked.connect(self.accept)
-        layout.addWidget(close_btn)
 
 
 class ZoomableView(QGraphicsView):
@@ -135,6 +103,7 @@ class GraphScene(QGraphicsScene):
         self.temp_line = None
 
     def mousePressEvent(self, event):
+        # Логика начала создания ребра (ПКМ)
         if event.button() == Qt.RightButton:
             items_at_pos = self.items(event.scenePos())
             clicked_item = items_at_pos[0] if items_at_pos else None
@@ -158,6 +127,7 @@ class GraphScene(QGraphicsScene):
         super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event):
+        # Логика завершения создания ребра (ПКМ)
         if event.button() == Qt.RightButton and self.start_vertex and self.temp_line:
             self.removeItem(self.temp_line)
             self.temp_line = None
@@ -173,6 +143,7 @@ class GraphScene(QGraphicsScene):
                 v1_id = self.start_vertex.v_id
                 v2_id = end_item.v_id
                 
+                # Проверка на существование ребра
                 if v2_id not in self.main_window.graph.adj_matrix.get(v1_id, set()):
                     self.main_window.graph.add_edge(v1_id, v2_id)
                     edge_item = EdgeItem(self.start_vertex, end_item)
@@ -209,7 +180,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Визуализатор задачи о клике (NP)")
-        self.showFullScreen() # Запуск в полноэкранном режиме
+        self.resize(1100, 700)
         
         self.graph = Graph()
         self.db = HistoryDB()
@@ -221,18 +192,6 @@ class MainWindow(QMainWindow):
         central_widget = QWidget()
         self.setCentralWidget(central_widget)
         main_layout = QHBoxLayout(central_widget)
-        
-        # --- Панель инструментов с кнопками слева сверху ---
-        toolbar = QToolBar("Main Toolbar")
-        self.addToolBar(toolbar)
-        
-        btn_exit = QAction("Выход", self)
-        btn_exit.triggered.connect(self.close)
-        toolbar.addAction(btn_exit)
-        
-        btn_help = QAction("Справка", self)
-        btn_help.triggered.connect(self.show_help)
-        toolbar.addAction(btn_help)
         
         # Left Layout (Graph View)
         left_layout = QVBoxLayout()
@@ -280,12 +239,8 @@ class MainWindow(QMainWindow):
         self.plot_activity()
         self.load_saved_graph()
 
-    def show_help(self):
-        """Открывает кастомное окно справки."""
-        dialog = HelpDialog(self)
-        dialog.exec()
-
     def add_vertex_at(self, x, y):
+        """Публичный метод для добавления вершины из сцены"""
         new_id = max(self.graph.vertices.keys(), default=0) + 1
         self.graph.add_vertex(new_id)
         v_item = VertexItem(new_id, x, y, self)
@@ -295,17 +250,22 @@ class MainWindow(QMainWindow):
         self.db.save_graph_state(self.vertex_items, self.edge_items)
 
     def remove_vertex(self, v_id):
+        """Удаляет вершину и все связанные с ней ребра"""
         if v_id not in self.vertex_items:
             return
         
         v_item = self.vertex_items[v_id]
+        
+        # Удаляем все ребра, связанные с этой вершиной
         edges_to_remove = list(v_item.edges)
         for edge in edges_to_remove:
             self.remove_edge(edge)
             
+        # Удаляем саму вершину из сцены и словарей
         self.scene.removeItem(v_item)
         del self.vertex_items[v_id]
         
+        # Удаляем из модели графа
         if v_id in self.graph.vertices:
             del self.graph.vertices[v_id]
         if v_id in self.graph.adj_matrix:
@@ -320,6 +280,7 @@ class MainWindow(QMainWindow):
         self.db.save_graph_state(self.vertex_items, self.edge_items)
 
     def remove_edge(self, edge_item):
+        """Удаляет ребро из сцены и модели"""
         if edge_item not in self.edge_items:
             return
             
@@ -450,4 +411,5 @@ class MainWindow(QMainWindow):
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = MainWindow()
+    window.showMaximized()
     sys.exit(app.exec())
