@@ -4,13 +4,14 @@ from PySide6.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
 from PySide6.QtGui import QAction
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
-
+from core.graph_generator import generate_graph_data
 from core.models import Graph
 from core.algorithm import BronKerboschAlgorithm
 from core.database import HistoryDB
 from gui.items import VertexItem, EdgeItem, ZoomableView
 from gui.scene import GraphScene
 from gui.help import HelpWindow
+from gui.solver_thread import SolverThread
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -180,45 +181,61 @@ class MainWindow(QMainWindow):
     def generate_graph(self):
         self.clear_graph()
         self.btn_solve.setEnabled(True)
-        n = 8
-        for i in range(1, n + 1):
-            self.graph.add_vertex(i)
+
+        vertices, edges = generate_graph_data(n=8, prob=0.5)
+
+        for v_id in vertices:
+            self.graph.add_vertex(v_id)
             x = random.randint(50, 500)
             y = random.randint(50, 400)
-            v_item = VertexItem(i, x, y, self)
+            v_item = VertexItem(v_id, x, y, self)
             self.scene.addItem(v_item)
-            self.vertex_items[i] = v_item
-        
-        for i in range(1, n + 1):
-            for j in range(i + 1, n + 1):
-                if random.random() < 0.5:
-                    self.graph.add_edge(i, j)
-                    edge_item = EdgeItem(self.vertex_items[i], self.vertex_items[j])
-                    self.scene.addItem(edge_item)
-                    self.edge_items.append(edge_item)
+            self.vertex_items[v_id] = v_item
+
+        for u, v in edges:
+            self.graph.add_edge(u, v)
+            edge_item = EdgeItem(self.vertex_items[u], self.vertex_items[v])
+            self.scene.addItem(edge_item)
+            self.edge_items.append(edge_item)
 
     def solve_clique(self):
-        try:
-            cliques = self.algorithm.find_cliques(self.graph)
-            if not cliques:
-                return
-            
-            max_clique = cliques[0]
-            self.db.save_result(len(self.graph.vertices), max_clique)
-            self.update_history_table()
-            self.plot_activity()
-            
-            for item in self.vertex_items.values():
-                item.in_clique = False
-                item.update()
-            
-            for v_id in max_clique:
-                if v_id in self.vertex_items:
-                    self.vertex_items[v_id].in_clique = True
-                    self.vertex_items[v_id].update()
-                    
-        except Exception as e:
-            print(f"Ошибка: {e}")
+        """Запускает поиск клики в отдельном потоке."""
+        self.btn_solve.setEnabled(False)
+        self.btn_solve.setText("Вычисление...")
+
+        self.solver_thread = SolverThread(self.graph, self)
+        self.solver_thread.finished.connect(self._on_solver_finished)
+        self.solver_thread.error.connect(self._on_solver_error)
+        self.solver_thread.start()
+    def _on_solver_finished(self, cliques: list[list[int]]):
+        """Обработка результата из потока решателя (в главном потоке)."""
+        self.btn_solve.setEnabled(True)
+        self.btn_solve.setText("2. Найти максимальную клику")
+
+        if not cliques:
+            return
+
+        max_clique = cliques[0]
+        self.db.save_result(len(self.graph.vertices), max_clique)
+        self.update_history_table()
+        self.plot_activity()
+
+        # Сброс подсветки
+        for item in self.vertex_items.values():
+            item.in_clique = False
+            item.update()
+
+    # Подсветка максимальной клики
+        for v_id in max_clique:
+            if v_id in self.vertex_items:
+                self.vertex_items[v_id].in_clique = True
+                self.vertex_items[v_id].update()
+    
+    def _on_solver_error(self, error_msg: str):
+        """Обработка ошибки из потока решателя (в главном потоке)."""
+        self.btn_solve.setEnabled(True)
+        self.btn_solve.setText("2. Найти максимальную клику")
+        print(f"Ошибка в потоке решателя: {error_msg}")
 
     def update_history_table(self):
         self.table.setRowCount(0)

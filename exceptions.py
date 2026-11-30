@@ -9,3 +9,7 @@ class EmptyGraphError(GraphError):
 class VertexNotFoundError(GraphError):
     """Вершина не найдена."""
     pass
+
+class InvalidVertexIdError(GraphError):
+    """Некорректный ID вершины."""
+    pass

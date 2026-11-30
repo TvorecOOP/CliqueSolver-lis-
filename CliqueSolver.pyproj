@@ -12,12 +12,15 @@
     <Name>CliqueSolver</Name>
     <RootNamespace>CliqueSolver</RootNamespace>
     <InterpreterId>MSBuild|env|$(MSBuildProjectFullPath)</InterpreterId>
+    <TestFramework>Pytest</TestFramework>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="core\graph_generator.py" />
     <Compile Include="gui\help.py" />
     <Compile Include="gui\items.py" />
     <Compile Include="gui\main_window.py" />
     <Compile Include="gui\scene.py" />
+    <Compile Include="gui\solver_thread.py" />
     <Compile Include="main.py" />
     <Compile Include="exceptions.py" />
     <Compile Include="core\__init__.py" />
@@ -26,13 +29,24 @@
     <Compile Include="core\database.py" />
     <Compile Include="gui\__init__.py" />
     <Compile Include="gui\app.py" />
+    <Compile Include="tests\test_database.py" />
+    <Compile Include="tests\test_models.py" />
+    <Compile Include="tests\__init__.py" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include=".dockerignore" />
+    <Content Include="bats\docker-run.bat" />
+    <Content Include="bats\fixdocker.bat" />
+    <Content Include="bats\run.bat" />
+    <Content Include="bats\test.bat" />
+    <Content Include="Dockerfile" />
     <Content Include="requirements.txt" />
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="bats\" />
     <Folder Include="core\" />
     <Folder Include="gui\" />
+    <Folder Include="tests\" />
   </ItemGroup>
   <ItemGroup>
     <Interpreter Include="env\">
