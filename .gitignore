@@ -1,0 +1,19 @@
+﻿# Виртуальные окружения
+env/
+.venv/
+venv/
+
+# Кэш Python
+__pycache__/
+*.py[cod]
+
+# Базы данных
+*.db
+*.sqlite
+
+# Настройки VS
+.vs/
+*.user
+
+# Мусор
+.DS_Store
