@@ -14,6 +14,10 @@
     <InterpreterId>MSBuild|env|$(MSBuildProjectFullPath)</InterpreterId>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="gui\help.py" />
+    <Compile Include="gui\items.py" />
+    <Compile Include="gui\main_window.py" />
+    <Compile Include="gui\scene.py" />
     <Compile Include="main.py" />
     <Compile Include="exceptions.py" />
     <Compile Include="core\__init__.py" />
