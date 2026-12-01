@@ -35,13 +35,17 @@ if __name__ == "__main__":
     is_docker = os.environ.get('RUNNING_IN_DOCKER', 'false').lower() == 'true'
     
     if is_docker:
-        print("[INFO] Запуск в Docker-режиме: применяю темную тему и полноэкранный режим.")
         apply_dark_theme(app)
-        window = MainWindow()
-        window.showFullScreen()
+    
+    window = MainWindow()
+    
+    if is_docker:
+        # Получаем доступную область экрана виртуальной машины
+        screen = app.primaryScreen().availableGeometry()
+        # Отнимаем по 30 пикселей с каждой стороны, чтобы окно гарантированно влезло
+        window.setGeometry(0, 0, screen.width() - 30, screen.height() - 80)
+        window.show()
     else:
-        print("[INFO] Запуск в локальном режиме: использую стандартную тему и максимизированное окно.")
-        window = MainWindow()
         window.showMaximized()
         
     sys.exit(app.exec())

@@ -17,8 +17,11 @@ if "%ERRORLEVEL%"=="0" (
 docker info >nul 2>&1
 if %ERRORLEVEL% neq 0 (
     echo [ERROR] Docker API недоступен. Дождитесь зеленой надписи внизу экрана Docker Desktop.
-    pause & exit /b 1ф
+    pause & exit /b 1
 )
+
+echo [INFO] Очистка старого контейнера (если он завис в фоне)...
+docker rm -f clique-solver >nul 2>&1
 
 echo [INFO] Сборка образа clique-solver...
 docker build -t clique-solver "%~dp0.."
