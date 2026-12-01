@@ -4,7 +4,7 @@ setlocal EnableDelayedExpansion
 set "DOCKER_PATH=C:\Users\Admin\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe"
 set "IMAGE_NAME=clique-solver"
 
-:: Переходим в корневую папку проекта (на уровень выше папки bats)
+:: Переходим в корневую папку проекта
 cd /d "%~dp0.."
 set "PROJECT_DIR=%CD%"
 
@@ -65,7 +65,15 @@ if %ERRORLEVEL% neq 0 (
 )
 
 :run_container
-echo [INFO] Starting container with VNC on localhost:5901...
+echo [INFO] Starting container and TightVNC Viewer...
+
+:: Запускаем VNC-клиент в фоне с задержкой 3 сек, чтобы x11vnc внутри контейнера успел подняться
+if exist "%PROJECT_DIR%\tvnviewer.exe" (
+    start "" cmd /c "timeout /t 3 /nobreak >nul & start "" "%PROJECT_DIR%\tvnviewer.exe" localhost::5901"
+) else (
+    echo [WARN] tvnviewer.exe not found in "%PROJECT_DIR%". Connect manually to localhost:5901.
+)
+
 docker run --rm -it --name clique-solver -p 5901:5901 -v "%PROJECT_DIR%":/app %IMAGE_NAME%
 
 pause
