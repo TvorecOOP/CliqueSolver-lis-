@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
-echo [INFO] Запуск приложения локально...
+echo [INFO] Р—Р°РїСѓСЃРє РїСЂРёР»РѕР¶РµРЅРёСЏ Р»РѕРєР°Р»СЊРЅРѕ...
 
 if not exist "%~dp0..\env\Scripts\activate.bat" (
-    echo [ERROR] Виртуальное окружение не найдено!
-    echo Создайте его командой: python -m venv env
+    echo [ERROR] Р’РёСЂС‚СѓР°Р»СЊРЅРѕРµ РѕРєСЂСѓР¶РµРЅРёРµ РЅРµ РЅР°Р№РґРµРЅРѕ!
+    echo РЎРѕР·РґР°Р№С‚Рµ РµРіРѕ РєРѕРјР°РЅРґРѕР№: python -m venv env
     pause
     exit /b 1
 )

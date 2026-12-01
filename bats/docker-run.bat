@@ -4,7 +4,7 @@ setlocal EnableDelayedExpansion
 set "DOCKER_PATH=C:\Users\Admin\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe"
 set "IMAGE_NAME=clique-solver"
 
-:: Ïåðåõîäèì â êîðíåâóþ ïàïêó ïðîåêòà
+:: ÐŸÐµÑ€ÐµÑ…Ð¾Ð´Ð¸Ð¼ Ð² ÐºÐ¾Ñ€Ð½ÐµÐ²ÑƒÑŽ Ð¿Ð°Ð¿ÐºÑƒ Ð¿Ñ€Ð¾ÐµÐºÑ‚Ð°
 cd /d "%~dp0.."
 set "PROJECT_DIR=%CD%"
 
@@ -44,10 +44,10 @@ echo [OK] Docker API is ready.
 echo [INFO] Removing old container if exists...
 docker rm -f clique-solver >nul 2>&1
 
-:: Ïðîâåðêà ôëàãà --build
+:: ÐŸÑ€Ð¾Ð²ÐµÑ€ÐºÐ° Ñ„Ð»Ð°Ð³Ð° --build
 if /I "%~1"=="--build" goto build_image
 
-:: Ïðîâåðêà íàëè÷èÿ îáðàçà
+:: ÐŸÑ€Ð¾Ð²ÐµÑ€ÐºÐ° Ð½Ð°Ð»Ð¸Ñ‡Ð¸Ñ Ð¾Ð±Ñ€Ð°Ð·Ð°
 set "IMAGE_ID="
 for /f "tokens=*" %%i in ('docker images -q %IMAGE_NAME% 2^>nul') do set "IMAGE_ID=%%i"
 if "%IMAGE_ID%"=="" goto build_image
@@ -67,7 +67,7 @@ if %ERRORLEVEL% neq 0 (
 :run_container
 echo [INFO] Starting container and TightVNC Viewer...
 
-:: Çàïóñêàåì VNC-êëèåíò â ôîíå ñ çàäåðæêîé 3 ñåê, ÷òîáû x11vnc âíóòðè êîíòåéíåðà óñïåë ïîäíÿòüñÿ
+:: Ð—Ð°Ð¿ÑƒÑÐºÐ°ÐµÐ¼ VNC-ÐºÐ»Ð¸ÐµÐ½Ñ‚ Ð² Ñ„Ð¾Ð½Ðµ Ñ Ð·Ð°Ð´ÐµÑ€Ð¶ÐºÐ¾Ð¹ 3 ÑÐµÐº, Ñ‡Ñ‚Ð¾Ð±Ñ‹ x11vnc Ð²Ð½ÑƒÑ‚Ñ€Ð¸ ÐºÐ¾Ð½Ñ‚ÐµÐ¹Ð½ÐµÑ€Ð° ÑƒÑÐ¿ÐµÐ» Ð¿Ð¾Ð´Ð½ÑÑ‚ÑŒÑÑ
 if exist "%PROJECT_DIR%\tvnviewer.exe" (
     start "" cmd /c "timeout /t 3 /nobreak >nul & start "" "%PROJECT_DIR%\tvnviewer.exe" localhost::5901"
 ) else (

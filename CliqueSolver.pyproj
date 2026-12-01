@@ -23,15 +23,12 @@
     <Compile Include="gui\solver_thread.py" />
     <Compile Include="main.py" />
     <Compile Include="exceptions.py" />
-    <Compile Include="core\__init__.py" />
     <Compile Include="core\models.py" />
     <Compile Include="core\algorithm.py" />
     <Compile Include="core\database.py" />
-    <Compile Include="gui\__init__.py" />
     <Compile Include="gui\app.py" />
     <Compile Include="tests\test_database.py" />
     <Compile Include="tests\test_models.py" />
-    <Compile Include="tests\__init__.py" />
   </ItemGroup>
   <ItemGroup>
     <Content Include=".dockerignore" />
