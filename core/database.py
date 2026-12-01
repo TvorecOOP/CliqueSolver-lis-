@@ -1,14 +1,26 @@
 ﻿import sqlite3
 from datetime import datetime
 
+# ===== НАСТРОЙКИ БАЗЫ ДАННЫХ =====
+DEFAULT_DB_NAME = "cliques.db"          # Имя файла базы данных по умолчанию
+DATETIME_FORMAT = "%Y-%m-%d %H:%M:%S"   # Формат сохранения времени в истории
+# =================================
+
 class HistoryDB:
-    def __init__(self, db_name="cliques.db"):
+    """
+    Класс для работы с базой данных SQLite.
+    Отвечает за сохранение истории вычислений и текущего состояния графа.
+    """
+    
+    def __init__(self, db_name=DEFAULT_DB_NAME):
+        # Подключаемся к базе данных (если файла нет, он создастся автоматически)
         self.conn = sqlite3.connect(db_name)
         self.cursor = self.conn.cursor()
         self._create_tables()
 
     def _create_tables(self):
-        # Таблица истории
+        """Создает таблицы, если они еще не существуют."""
+        # 1. Таблица для истории вычислений (результаты алгоритма)
         self.cursor.execute("""
             CREATE TABLE IF NOT EXISTS history (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -18,7 +30,7 @@ class HistoryDB:
                 max_clique TEXT
             )
         """)
-        # Таблица для сохранения графа
+        # 2. Таблица для автосохранения вершин графа (их ID и координат на экране)
         self.cursor.execute("""
             CREATE TABLE IF NOT EXISTS saved_graph (
                 v_id INTEGER PRIMARY KEY,
@@ -26,7 +38,7 @@ class HistoryDB:
                 y REAL
             )
         """)
-        # Таблица для сохранения связей
+        # 3. Таблица для автосохранения связей (ребер) между вершинами
         self.cursor.execute("""
             CREATE TABLE IF NOT EXISTS saved_edges (
                 u INTEGER,
@@ -37,8 +49,18 @@ class HistoryDB:
         self.conn.commit()
 
     def save_result(self, vertices_count: int, max_clique: list[int]):
-        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        """
+        Сохраняет результат очередного поиска клики в историю.
+        :param vertices_count: Общее количество вершин в графе
+        :param max_clique: Список ID вершин, образующих максимальную клику
+        """
+        # Получаем текущее время в отформатированном виде
+        timestamp = datetime.now().strftime(DATETIME_FORMAT)
+        
+        # Преобразуем список ID вершин в строку (например, "1, 2, 3")
         clique_str = ", ".join(map(str, max_clique))
+        
+        # Выполняем SQL-запрос на вставку записи
         self.cursor.execute(
             "INSERT INTO history (timestamp, vertices_count, max_clique_size, max_clique) VALUES (?, ?, ?, ?)",
             (timestamp, vertices_count, len(max_clique), clique_str)
@@ -46,12 +68,15 @@ class HistoryDB:
         self.conn.commit()
 
     def save_graph_state(self, vertices_dict, edge_items):
-        """Сохраняет вершины (с их координатами) и ребра."""
-        # Очищаем старые сохранения
+        """
+        Сохраняет текущее состояние графа (координаты вершин и связи).
+        Вызывается при выходе из приложения или изменении графа.
+        """
+        # Очищаем старые сохранения, чтобы не было дублей
         self.cursor.execute("DELETE FROM saved_graph")
         self.cursor.execute("DELETE FROM saved_edges")
         
-        # Сохраняем вершины
+        # Сохраняем вершины (их ID и координаты X, Y)
         for v_id, item in vertices_dict.items():
             x = item.pos().x()
             y = item.pos().y()
@@ -61,7 +86,7 @@ class HistoryDB:
         for edge in edge_items:
             u = edge.v1.v_id
             v = edge.v2.v_id
-            # Сохраняем, чтобы не было дублей (u, v) и (v, u)
+            # Сохраняем ребро только один раз (например, (1,2), но не (2,1))
             if u < v:
                 self.cursor.execute("INSERT OR IGNORE INTO saved_edges (u, v) VALUES (?, ?)", (u, v))
             else:
@@ -70,10 +95,15 @@ class HistoryDB:
         self.conn.commit()
 
     def load_graph_state(self):
-        """Возвращает (словарь позиций вершин, список кортежей ребер)."""
+        """
+        Загружает сохраненное состояние графа из БД.
+        :return: Кортеж (список вершин с координатами, список ребер)
+        """
+        # Загружаем вершины
         self.cursor.execute("SELECT v_id, x, y FROM saved_graph")
         vertices_data = self.cursor.fetchall()
         
+        # Загружаем ребра
         self.cursor.execute("SELECT u, v FROM saved_edges")
         edges_data = self.cursor.fetchall()
         

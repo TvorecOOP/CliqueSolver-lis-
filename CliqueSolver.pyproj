@@ -36,7 +36,6 @@
   <ItemGroup>
     <Content Include=".dockerignore" />
     <Content Include="bats\docker-run.bat" />
-    <Content Include="bats\fixdocker.bat" />
     <Content Include="bats\run.bat" />
     <Content Include="bats\test.bat" />
     <Content Include="Dockerfile" />
