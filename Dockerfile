@@ -18,7 +18,20 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 ENV PYTHONUNBUFFERED=1
-# Новая переменная-маркер для определения запуска в Docker
+# Переменная-маркер для определения запуска в Docker
 ENV RUNNING_IN_DOCKER=true
+# Переменная для указания виртуального дисплея
+ENV DISPLAY=:99
 
-CMD ["bash", "-c", "Xvfb :99 -screen 0 1920x1080x24 & sleep 2 && x11vnc -display :99 -forever -nopw -shared -rfbport 5901 & export DISPLAY=:99 && python main.py"]
+# Разбиваем запуск на несколько шагов для читаемости:
+# 1. Запускаем виртуальный экран (Xvfb)
+# 2. Запускаем VNC-сервер
+# 3. Запускаем FastAPI сервер в фоне
+# 4. Ждем пару секунд и запускаем само приложение
+CMD Xvfb :99 -screen 0 1920x1080x24 & \
+    sleep 2 && \
+    x11vnc -display :99 -forever -nopw -shared -rfbport 5901 & \
+    sleep 1 && \
+    uvicorn web.main:app --host 127.0.0.1 --port 8000 & \
+    sleep 2 && \
+    python main.py

@@ -1,4 +1,4 @@
-@echo off
+﻿@echo off
 setlocal EnableDelayedExpansion
 
 set "DOCKER_PATH=C:\Users\Admin\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe"
@@ -67,11 +67,11 @@ if %ERRORLEVEL% neq 0 (
 :run_container
 echo [INFO] Starting container and TightVNC Viewer...
 
-:: Запускаем VNC-клиент в фоне с задержкой 3 сек, чтобы x11vnc внутри контейнера успел подняться
-if exist "%PROJECT_DIR%\tvnviewer.exe" (
-    start "" cmd /c "timeout /t 3 /nobreak >nul & start "" "%PROJECT_DIR%\tvnviewer.exe" localhost::5901"
+:: Ищем установленный TigerVNC в Program Files
+if exist "C:\Program Files\TigerVNC\vncviewer.exe" (
+    start "" cmd /c "timeout /t 3 /nobreak >nul & start "" "C:\Program Files\TigerVNC\vncviewer.exe" localhost::5901"
 ) else (
-    echo [WARN] tvnviewer.exe not found in "%PROJECT_DIR%". Connect manually to localhost:5901.
+    echo [WARN] TigerVNC not found at "C:\Program Files\TigerVNC". Connect manually to localhost:5901.
 )
 
 docker run --rm -it --name clique-solver -p 5901:5901 -v "%PROJECT_DIR%":/app %IMAGE_NAME%

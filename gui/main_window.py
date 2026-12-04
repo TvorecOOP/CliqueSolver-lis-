@@ -66,7 +66,7 @@ class MainWindow(QMainWindow):
         self.btn_generate = QPushButton("1. Сгенерировать случайный граф")
         self.btn_generate.clicked.connect(self.generate_graph)
         
-        self.btn_solve = QPushButton("2. Найти максимальную клику (через API)")
+        self.btn_solve = QPushButton("2. Найти максимальную клику")
         self.btn_solve.clicked.connect(self.solve_clique)
         self.btn_solve.setEnabled(False)
         
@@ -262,7 +262,7 @@ class MainWindow(QMainWindow):
     
     def _on_solver_error(self, error_msg: str):
         self.btn_solve.setEnabled(True)
-        self.btn_solve.setText("2. Найти максимальную клику (через API)")
+        self.btn_solve.setText("2. Найти максимальную клику")
         print(f"Ошибка API: {error_msg}")
 
     def update_history_table(self):
