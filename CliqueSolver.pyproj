@@ -36,7 +36,6 @@
     <Content Include=".dockerignore" />
     <Content Include="bats\docker-run.bat" />
     <Content Include="bats\run_all.bat" />
-    <Content Include="bats\run_api.bat" />
     <Content Include="bats\run_tests.bat" />
     <Content Include="Dockerfile" />
     <Content Include="requirements.txt" />

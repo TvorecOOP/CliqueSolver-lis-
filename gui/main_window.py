@@ -241,7 +241,7 @@ class MainWindow(QMainWindow):
 
     def _on_solver_finished(self, cliques: list[list[int]]):
         self.btn_solve.setEnabled(True)
-        self.btn_solve.setText("2. Найти максимальную клику (через API)")
+        self.btn_solve.setText("2. Найти максимальную клику")
 
         if not cliques or not cliques[0]:
             return
